@@ -1,265 +1,640 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NetAdmin Tools - Network Diagnostic, Administration & Learning Toolkit</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetAdmin Tools</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --code-bg: #090e1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.25rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .presets {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    button.action {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action:hover {
+      background: var(--primary-hover);
+    }
+
+    button.action:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    button.secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .output-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 90px;
+      color: #e2e8f0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .stat .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .badge.live { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
+    .badge.cli { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+
+    .out-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .note {
+      margin-top: 0.75rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h1>NetAdmin Tools</h1>
+      <p>Fast, browser-friendly network diagnostics for GitHub Pages.</p>
+    </header>
 
-    <aside id="sidebar">
-        <div class="brand">
-            <i data-lucide="network"></i> NetAdmin Tools
+    <!-- Shared Target Input -->
+    <div class="card">
+      <div class="input-row">
+        <input id="globalTarget" type="text" value="cloudflare.com" placeholder="Enter domain or IP (e.g. google.com or 1.1.1.1)" />
+        <button class="secondary" onclick="clearOutput()">Clear Output</button>
+      </div>
+      <div class="presets">
+        <span>Quick fill:</span>
+        <button class="chip" onclick="setTarget('cloudflare.com')">cloudflare.com</button>
+        <button class="chip" onclick="setTarget('google.com')">google.com</button>
+        <button class="chip" onclick="setTarget('1.1.1.1')">1.1.1.1</button>
+        <button class="chip" onclick="setTarget('8.8.8.8')">8.8.8.8</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="speed">Speed Test</button>
+      <button class="tab-btn" data-tab="ping">Ping Test</button>
+      <button class="tab-btn" data-tab="dns">DNS Lookup</button>
+      <button class="tab-btn" data-tab="ip">IP Lookup</button>
+      <button class="tab-btn" data-tab="traceroute">Traceroute</button>
+      <button class="tab-btn" data-tab="port">Port Checker</button>
+    </div>
+
+    <!-- Tool Panels -->
+    <div class="card">
+      <!-- SPEED TEST -->
+      <div class="panel active" id="tab-speed">
+        <h2>Speed Test <span class="badge live">LIVE</span></h2>
+        <p class="desc">Measures your approximate download speed using Cloudflare's HTTPS test endpoint.</p>
+        <div class="controls">
+          <select id="speedSize">
+            <option value="2000000">2 MB (Fast)</option>
+            <option value="5000000" selected>5 MB (Balanced)</option>
+            <option value="10000000">10 MB (More Accurate)</option>
+          </select>
+          <button class="action" id="btnSpeed" onclick="runSpeedTest()">Start Speed Test</button>
         </div>
-        <div class="nav-group">
-            <div class="nav-item active" onclick="switchPage('dashboard')">
-                <i data-lucide="layout-dashboard"></i> Dashboard
-            </div>
-
-            <div class="nav-title">Diagnostics</div>
-            <div class="nav-item" onclick="switchPage('tool-myip')"><i data-lucide="globe"></i> My IP</div>
-            <div class="nav-item" onclick="switchPage('tool-speed')"><i data-lucide="gauge"></i> Speed Test</div>
-            <div class="nav-item" onclick="switchPage('tool-ping')"><i data-lucide="activity"></i> Ping Test</div>
-            <div class="nav-item" onclick="switchPage('tool-trace')"><i data-lucide="route"></i> Traceroute</div>
-            <div class="nav-item" onclick="switchPage('tool-port')"><i data-lucide="door-open"></i> Port Checker</div>
-            <div class="nav-item" onclick="switchPage('tool-dns')"><i data-lucide="search-code"></i> DNS Lookup</div>
-            <div class="nav-item" onclick="switchPage('tool-iplookup')"><i data-lucide="map-pin"></i> IP Lookup</div>
-            <div class="nav-item" onclick="switchPage('tool-subnet')"><i data-lucide="calculator"></i> Subnet Calculator</div>
-            <div class="nav-item" onclick="switchPage('tool-headers')"><i data-lucide="file-text"></i> HTTP Headers</div>
-
-            <div class="nav-title">Management</div>
-            <div class="nav-item" onclick="switchPage('remote-access')"><i data-lucide="terminal"></i> Remote Access</div>
-            <div class="nav-item" onclick="switchPage('nepali-calendar')"><i data-lucide="calendar"></i> Nepali Calendar</div>
-
-            <div class="nav-title">Knowledge</div>
-            <div class="nav-item" onclick="switchPage('resources')"><i data-lucide="book-open"></i> Resources</div>
-            <div class="nav-item" onclick="switchPage('books')"><i data-lucide="library"></i> Books</div>
-            <div class="nav-item" onclick="switchPage('learning-path')"><i data-lucide="map"></i> Learning Path</div>
-
-            <div class="nav-title">System</div>
-            <div class="nav-item" onclick="switchPage('settings')"><i data-lucide="settings"></i> Settings</div>
-            <div class="nav-item" onclick="switchPage('about')"><i data-lucide="info"></i> About</div>
+        <div class="stats">
+          <div class="stat"><div class="label">Download Speed</div><div class="val" id="statMbps">-- Mbps</div></div>
+          <div class="stat"><div class="label">Data Downloaded</div><div class="val" id="statBytes">-- MB</div></div>
+          <div class="stat"><div class="label">Duration</div><div class="val" id="statTime">-- s</div></div>
         </div>
-    </aside>
+      </div>
 
-    <main>
-        <header>
-            <div class="search-container">
-                <i data-lucide="search"></i>
-                <input type="text" id="global-search" placeholder="Search tools, resources, books..." onkeyup="handleGlobalSearch(event)">
-            </div>
-            <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle Theme">
-                <i data-lucide="sun"></i>
-            </button>
-        </header>
-
-        <div class="content-area">
-            
-            <!-- Dashboard Page -->
-            <div id="page-dashboard" class="page active">
-                <div class="page-title">Network Administrator Toolkit</div>
-                <div class="page-subtitle">Diagnose, monitor, troubleshoot and learn networking from one place.</div>
-
-                <div class="grid-stats">
-                    <div class="stat-card">
-                        <div class="stat-icon"><i data-lucide="globe"></i></div>
-                        <div class="stat-info">
-                            <div class="label">Public IP</div>
-                            <div class="value" id="stat-ip">Detecting...</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i data-lucide="zap"></i></div>
-                        <div class="stat-info">
-                            <div class="label">Network Latency</div>
-                            <div class="value" id="stat-latency">-- ms</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i data-lucide="wifi"></i></div>
-                        <div class="stat-info">
-                            <div class="label">Connection Status</div>
-                            <div class="value" style="color: var(--success);">Online</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i data-lucide="wrench"></i></div>
-                        <div class="stat-info">
-                            <div class="label">Available Tools</div>
-                            <div class="value">9 Diagnostic Tools</div>
-                        </div>
-                    </div>
-                </div>
-
-                <h3 style="margin-bottom: 1rem;">Quick Tools</h3>
-                <div class="grid-tools" id="quick-tools-grid"></div>
-            </div>
-
-            <!-- My IP Tool -->
-            <div id="page-tool-myip" class="page">
-                <div class="page-title">My IP Address & Details</div>
-                <div class="page-subtitle">Inspect your public connection details and routing headers.</div>
-                <div class="panel">
-                    <div class="table-responsive">
-                        <table>
-                            <tbody>
-                                <tr><th>Public IPv4</th><td id="ip-v4">Loading...</td></tr>
-                                <tr><th>ISP</th><td id="ip-isp">Loading...</td></tr>
-                                <tr><th>Country</th><td id="ip-country">Loading...</td></tr>
-                                <tr><th>City / Region</th><td id="ip-city">Loading...</td></tr>
-                                <tr><th>Timezone</th><td id="ip-timezone">Loading...</td></tr>
-                                <tr><th>User Agent</th><td id="ip-ua">--</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Subnet Calculator -->
-            <div id="page-tool-subnet" class="page">
-                <div class="page-title">IPv4 Subnet Calculator</div>
-                <div class="page-subtitle">Compute IPv4 CIDR boundaries, subnet masks, and broadcast targets.</div>
-                <div class="panel">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>IP Address & Subnet (CIDR)</label>
-                            <input type="text" class="form-control" id="subnet-cidr" value="192.168.1.0/24">
-                        </div>
-                    </div>
-                    <button class="btn" onclick="calculateSubnet()"><i data-lucide="calculator"></i> CALCULATE</button>
-                </div>
-                <div class="panel">
-                    <div class="table-responsive">
-                        <table>
-                            <tbody id="subnet-results">
-                                <tr><th>Network Address</th><td id="sub-net">192.168.1.0</td></tr>
-                                <tr><th>Broadcast Address</th><td id="sub-bcast">192.168.1.255</td></tr>
-                                <tr><th>Subnet Mask</th><td id="sub-mask">255.255.255.0</td></tr>
-                                <tr><th>Wildcard Mask</th><td id="sub-wildcard">0.0.0.255</td></tr>
-                                <tr><th>First Usable IP</th><td id="sub-first">192.168.1.1</td></tr>
-                                <tr><th>Last Usable IP</th><td id="sub-last">192.168.1.254</td></tr>
-                                <tr><th>Usable Hosts</th><td id="sub-usable">254</td></tr>
-                                <tr><th>Total Addresses</th><td id="sub-total">256</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DNS Lookup -->
-            <div id="page-tool-dns" class="page">
-                <div class="page-title">DNS Record Lookup</div>
-                <div class="page-subtitle">Query domain DNS records directly via DNS-over-HTTPS.</div>
-                <div class="panel">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Domain Name</label>
-                            <input type="text" class="form-control" id="dns-domain" value="google.com">
-                        </div>
-                        <div class="form-group">
-                            <label>Record Type</label>
-                            <select class="form-control" id="dns-type">
-                                <option value="A">A</option>
-                                <option value="AAAA">AAAA</option>
-                                <option value="MX">MX</option>
-                                <option value="CNAME">CNAME</option>
-                                <option value="NS">NS</option>
-                                <option value="TXT">TXT</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button class="btn" onclick="lookupDNS()"><i data-lucide="search-code"></i> LOOKUP</button>
-                </div>
-                <div class="panel">
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr><th>Type</th><th>Name</th><th>TTL</th><th>Data</th></tr>
-                            </thead>
-                            <tbody id="dns-results">
-                                <tr><td colspan="4" style="text-align:center;">No records queried yet.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Nepali Calendar -->
-            <div id="page-nepali-calendar" class="page">
-                <div class="page-title">🇳🇵 Nepali Calendar (विक्रम संवत्)</div>
-                <div class="page-subtitle">Bikram Sambat (BS) date alignment and conversion dashboard.</div>
-                <div class="panel">
-                    <div class="calendar-header">
-                        <button class="btn btn-secondary" onclick="changeNpMonth(-1)"><i data-lucide="chevron-left"></i> Prev</button>
-                        <h2 id="np-cal-title">Bhadra 2083 BS</h2>
-                        <button class="btn btn-secondary" onclick="changeNpMonth(1)">Next <i data-lucide="chevron-right"></i></button>
-                    </div>
-                    <div class="calendar-grid">
-                        <div class="cal-day-head">Sun</div>
-                        <div class="cal-day-head">Mon</div>
-                        <div class="cal-day-head">Tue</div>
-                        <div class="cal-day-head">Wed</div>
-                        <div class="cal-day-head">Thu</div>
-                        <div class="cal-day-head">Fri</div>
-                        <div class="cal-day-head">Sat</div>
-                    </div>
-                    <div class="calendar-grid" id="np-cal-days" style="margin-top: 0.5rem;"></div>
-                </div>
-            </div>
-
-            <!-- Remote Access -->
-            <div id="page-remote-access" class="page">
-                <div class="page-title">Remote Access (SSH / Telnet)</div>
-                <div class="page-subtitle">Enterprise Gateway Terminal Interface</div>
-                <div class="notice-box danger">
-                    <strong>Security Notice:</strong> Browsers cannot initiate direct TCP sockets. Connection requires a dedicated backend WebSockets gateway proxy.
-                </div>
-                <div class="panel">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Host</label>
-                            <input type="text" class="form-control" placeholder="router.internal.net">
-                        </div>
-                        <div class="form-group">
-                            <label>Port</label>
-                            <input type="number" class="form-control" value="22">
-                        </div>
-                    </div>
-                    <button class="btn" onclick="simulateSSH()"><i data-lucide="terminal"></i> CONNECT</button>
-                </div>
-                <div class="terminal" id="remote-terminal">Gateway Console Standby. WebSockets backend connection required.</div>
-            </div>
-
-            <!-- Settings -->
-            <div id="page-settings" class="page">
-                <div class="page-title">Settings</div>
-                <div class="panel">
-                    <h3>Theme Customization</h3>
-                    <br>
-                    <button class="btn btn-secondary" onclick="toggleTheme()">Toggle Dark / Light Theme</button>
-                </div>
-            </div>
-
-            <!-- About -->
-            <div id="page-about" class="page">
-                <div class="page-title">About NetAdmin Tools</div>
-                <div class="panel">
-                    <p>NetAdmin Tools is a responsive toolkit for network monitoring, subnet calculation, and IT learning roadmaps.</p>
-                </div>
-            </div>
-
+      <!-- PING TEST -->
+      <div class="panel" id="tab-ping">
+        <h2>Ping Test (HTTP Latency) <span class="badge live">LIVE</span></h2>
+        <p class="desc">Measures HTTPS response latency to the target host (browsers cannot send raw ICMP ping packets).</p>
+        <div class="controls">
+          <select id="pingCount">
+            <option value="3">3 probes</option>
+            <option value="5" selected>5 probes</option>
+            <option value="10">10 probes</option>
+          </select>
+          <button class="action" id="btnPing" onclick="runPingTest()">Run Ping Test</button>
         </div>
+        <div class="stats">
+          <div class="stat"><div class="label">Average</div><div class="val" id="pingAvg">-- ms</div></div>
+          <div class="stat"><div class="label">Min</div><div class="val" id="pingMin">-- ms</div></div>
+          <div class="stat"><div class="label">Max</div><div class="val" id="pingMax">-- ms</div></div>
+        </div>
+      </div>
 
-        <footer>
-            <div class="footer-bottom">
-                <p>This website is intended for legitimate network administration, troubleshooting and educational purposes.</p>
-                <p style="margin-top: 0.4rem;">© 2026 NetAdmin Tools. All rights reserved.</p>
-            </div>
-        </footer>
-    </main>
+      <!-- DNS LOOKUP -->
+      <div class="panel" id="tab-dns">
+        <h2>DNS Lookup <span class="badge live">LIVE</span></h2>
+        <p class="desc">Queries DNS records using Cloudflare DNS-over-HTTPS (DoH).</p>
+        <div class="controls">
+          <select id="dnsType">
+            <option value="A">A (IPv4)</option>
+            <option value="AAAA">AAAA (IPv6)</option>
+            <option value="MX">MX (Mail)</option>
+            <option value="NS">NS (Nameserver)</option>
+            <option value="TXT">TXT</option>
+            <option value="CNAME">CNAME</option>
+          </select>
+          <button class="action" id="btnDns" onclick="runDnsLookup()">Lookup DNS</button>
+        </div>
+      </div>
 
-    <script src="script.js"></script>
+      <!-- IP LOOKUP -->
+      <div class="panel" id="tab-ip">
+        <h2>IP Lookup <span class="badge live">LIVE</span></h2>
+        <p class="desc">Check your own public IP address and details, or look up the target IP/domain.</p>
+        <div class="controls">
+          <button class="action" id="btnMyIp" onclick="runMyIp()">Get My Public IP</button>
+          <button class="secondary" id="btnLookupIp" onclick="runTargetIp()">Lookup Target Info</button>
+        </div>
+      </div>
+
+      <!-- TRACEROUTE -->
+      <div class="panel" id="tab-traceroute">
+        <h2>Traceroute <span class="badge cli">CLI HELPER</span></h2>
+        <p class="desc">Static GitHub Pages sites cannot perform raw hop-by-hop traceroute in the browser. Use these ready-made commands in your terminal:</p>
+        <div class="controls">
+          <button class="action" onclick="buildTraceroute()">Generate Commands</button>
+        </div>
+      </div>
+
+      <!-- PORT CHECKER -->
+      <div class="panel" id="tab-port">
+        <h2>Port Checker <span class="badge cli">CLI HELPER</span></h2>
+        <p class="desc">Browsers cannot scan arbitrary TCP/UDP ports directly. Enter a port to generate instant terminal check commands:</p>
+        <div class="controls">
+          <input id="portInput" type="number" min="1" max="65535" value="443" style="width: 110px;" />
+          <button class="chip" onclick="setPort(80)">80</button>
+          <button class="chip" onclick="setPort(443)">443</button>
+          <button class="chip" onclick="setPort(22)">22</button>
+          <button class="chip" onclick="setPort(3389)">3389</button>
+          <button class="action" onclick="buildPortCommands()">Generate Commands</button>
+        </div>
+      </div>
+
+      <!-- Shared Output Console -->
+      <div class="out-header">
+        <span>Output</span>
+        <button class="secondary" onclick="copyOutput()">Copy Output</button>
+      </div>
+      <div class="output-box" id="output">Ready. Enter a domain or IP above and click any tool button.</div>
+    </div>
+  </div>
+
+  <script>
+    const outputEl = document.getElementById("output");
+
+    function setOutput(text) {
+      outputEl.textContent = text;
+    }
+
+    function clearOutput() {
+      setOutput("Cleared. Ready for next test.");
+    }
+
+    function setTarget(val) {
+      document.getElementById("globalTarget").value = val;
+    }
+
+    function setPort(val) {
+      document.getElementById("portInput").value = val;
+    }
+
+    function getTarget() {
+      return document.getElementById("globalTarget").value.trim().replace(/^https?:\/\//, "").split("/")[0];
+    }
+
+    async function copyOutput() {
+      try {
+        await navigator.clipboard.writeText(outputEl.textContent);
+        const orig = outputEl.textContent;
+        setOutput(orig + "\n\n[Copied to clipboard]");
+      } catch {
+        alert("Copy failed—please select and copy manually.");
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // 1. Speed Test
+    async function runSpeedTest() {
+      const btn = document.getElementById("btnSpeed");
+      const bytes = Number(document.getElementById("speedSize").value);
+      btn.disabled = true;
+      setOutput(`Downloading ${(bytes / 1e6).toFixed(1)} MB from Cloudflare to measure speed...`);
+
+      const start = performance.now();
+      try {
+        const res = await fetchWithTimeout(
+          `https://speed.cloudflare.com/__down?bytes=${bytes}&t=${Date.now()}`,
+          {},
+          25000
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buffer = await res.arrayBuffer();
+        const seconds = (performance.now() - start) / 1000;
+        const mb = buffer.byteLength / 1e6;
+        const mbps = (buffer.byteLength * 8) / (seconds * 1e6);
+
+        document.getElementById("statMbps").textContent = `${mbps.toFixed(2)} Mbps`;
+        document.getElementById("statBytes").textContent = `${mb.toFixed(2)} MB`;
+        document.getElementById("statTime").textContent = `${seconds.toFixed(2)} s`;
+
+        setOutput(
+          `Speed Test Complete\n` +
+          `-------------------\n` +
+          `Download Speed : ${mbps.toFixed(2)} Mbps\n` +
+          `Downloaded     : ${mb.toFixed(2)} MB (${buffer.byteLength.toLocaleString()} bytes)\n` +
+          `Duration       : ${seconds.toFixed(2)} seconds\n` +
+          `Note           : Approximate browser-based download estimate.`
+        );
+      } catch (err) {
+        setOutput(`Speed test failed: ${err.message}\nCheck your internet connection or try a smaller size.`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 2. Ping Test (HTTP Latency)
+    async function runPingTest() {
+      const host = getTarget();
+      if (!host) return setOutput("Please enter a domain or IP address.");
+      const count = Number(document.getElementById("pingCount").value);
+      const btn = document.getElementById("btnPing");
+      btn.disabled = true;
+
+      const url = `https://${host}`;
+      const results = [];
+      let log = `HTTP Latency Test to ${url} (${count} probes)\n----------------------------------------------\n`;
+      setOutput(log + "Running...");
+
+      for (let i = 1; i <= count; i++) {
+        const start = performance.now();
+        try {
+          await fetchWithTimeout(`${url}/?_t=${Date.now()}`, { mode: "no-cors" }, 6000);
+          const ms = Math.round(performance.now() - start);
+          results.push(ms);
+          log += `Probe ${i}: ${ms} ms\n`;
+        } catch (err) {
+          log += `Probe ${i}: Timeout / Blocked\n`;
+        }
+        setOutput(log);
+      }
+
+      if (results.length > 0) {
+        const avg = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
+        const min = Math.min(...results);
+        const max = Math.max(...results);
+        document.getElementById("pingAvg").textContent = `${avg} ms`;
+        document.getElementById("pingMin").textContent = `${min} ms`;
+        document.getElementById("pingMax").textContent = `${max} ms`;
+        log += `\nSummary: min=${min} ms, avg=${avg} ms, max=${max} ms`;
+      } else {
+        document.getElementById("pingAvg").textContent = "Err";
+        log += `\nNo responses received. Host may block browser HTTPS requests or have no HTTPS server.`;
+      }
+      setOutput(log);
+      btn.disabled = false;
+    }
+
+    // 3. DNS Lookup (Cloudflare DoH)
+    async function runDnsLookup() {
+      const host = getTarget();
+      if (!host) return setOutput("Please enter a domain name.");
+      const type = document.getElementById("dnsType").value;
+      const btn = document.getElementById("btnDns");
+      btn.disabled = true;
+      setOutput(`Querying ${type} records for ${host}...`);
+
+      try {
+        const res = await fetchWithTimeout(
+          `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${encodeURIComponent(type)}`,
+          { headers: { Accept: "application/dns-json" } }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        let text = `DNS Lookup: ${host} (${type})\nStatus: ${data.Status === 0 ? "NOERROR (OK)" : "Code " + data.Status}\n----------------------------\n`;
+        if (data.Answer && data.Answer.length) {
+          data.Answer.forEach((a) => {
+            text += `${a.name}  TTL=${a.TTL}s  ->  ${a.data}\n`;
+          });
+        } else {
+          text += `No ${type} records found.`;
+        }
+        setOutput(text);
+      } catch (err) {
+        setOutput(`DNS lookup error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 4. IP Lookup
+    async function runMyIp() {
+      setOutput("Fetching your public IP...");
+      try {
+        const res = await fetchWithTimeout("https://api.ipify.org?format=json");
+        const data = await res.json();
+        setOutput(`Your Public IP Address\n----------------------\nIP: ${data.ip}\n\nTip: Click "Lookup Target Info" after putting an IP in the top box to see more details.`);
+      } catch (err) {
+        setOutput(`Could not fetch public IP: ${err.message}`);
+      }
+    }
+
+    async function runTargetIp() {
+      const target = getTarget();
+      if (!target) return setOutput("Please enter an IP address or domain.");
+      setOutput(`Looking up ${target}...`);
+      try {
+        // Resolve domain to IPv4 first if needed
+        let ip = target;
+        if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(target)) {
+          const dnsRes = await fetchWithTimeout(
+            `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(target)}&type=A`,
+            { headers: { Accept: "application/dns-json" } }
+          );
+          const dnsData = await dnsRes.json();
+          const aRec = dnsData.Answer && dnsData.Answer.find((r) => r.type === 1);
+          if (!aRec) return setOutput(`Could not resolve an IPv4 address for ${target}.`);
+          ip = aRec.data;
+        }
+
+        const res = await fetchWithTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`);
+        const info = await res.json();
+        if (!info.success) throw new Error(info.message || "Lookup failed");
+
+        setOutput(
+          `IP Lookup Result\n----------------\n` +
+          `Target   : ${target}\n` +
+          `IP       : ${info.ip}\n` +
+          `ISP/Org  : ${info.connection?.isp || info.connection?.org || "N/A"}\n` +
+          `ASN      : ${info.connection?.asn || "N/A"}\n` +
+          `Location : ${[info.city, info.region, info.country].filter(Boolean).join(", ")}\n` +
+          `Timezone : ${info.timezone?.id || "N/A"}`
+        );
+      } catch (err) {
+        setOutput(`IP lookup error: ${err.message}`);
+      }
+    }
+
+    // 5. Traceroute CLI Helper
+    function buildTraceroute() {
+      const host = getTarget() || "cloudflare.com";
+      setOutput(
+        `Traceroute Commands for ${host}\n` +
+        `--------------------------------\n` +
+        `Windows (CMD / PowerShell):\n  tracert ${host}\n\n` +
+        `Linux / macOS:\n  traceroute ${host}\n\n` +
+        `MTR (Linux/macOS live view):\n  mtr ${host}`
+      );
+    }
+
+    // 6. Port Checker CLI Helper
+    function buildPortCommands() {
+      const host = getTarget() || "cloudflare.com";
+      const port = Number(document.getElementById("portInput").value) || 443;
+      setOutput(
+        `Port Check Commands for ${host}:${port}\n` +
+        `---------------------------------------\n` +
+        `Windows PowerShell:\n  Test-NetConnection -ComputerName ${host} -Port ${port}\n\n` +
+        `Linux / macOS (netcat):\n  nc -zv ${host} ${port}\n\n` +
+        `Nmap:\n  nmap -p ${port} ${host}`
+      );
+    }
+  </script>
 </body>
 </html>
